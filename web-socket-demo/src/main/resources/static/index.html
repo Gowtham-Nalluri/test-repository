@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Chat</title>
+    <!-- Include SockJS and STOMP libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.0/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+<div id="chat-page">
+    <input type="text" id="name" placeholder="Your Name">
+    <input type="text" id="message" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+    <ul id="messageArea"></ul>
+</div>
+
+<script>
+    var stompClient = null;
+
+    function connect() {
+        var socket = new SockJS('/ws');
+        stompClient = Stomp.over(socket);
+        stompClient.connect({}, function (frame) {
+            console.log('Connected: ' + frame);
+            // Subscribe to the public topic
+            stompClient.subscribe('/topic/public', function (payload) {
+                showMessage(JSON.parse(payload.body));
+            });
+        });
+    }
+
+    function sendMessage() {
+        var name = document.getElementById('name').value;
+        var content = document.getElementById('message').value;
+        // Send message to the server
+        stompClient.send("/app/chat.send", {}, JSON.stringify({sender: name, content: content}));
+    }
+
+    function showMessage(msg) {
+        var node = document.createElement("LI");
+        node.appendChild(document.createTextNode(msg.sender + ": " + msg.content));
+        document.getElementById("messageArea").appendChild(node);
+    }
+
+    // Connect automatically on load
+    connect();
+</script>
+</body>
+</html>

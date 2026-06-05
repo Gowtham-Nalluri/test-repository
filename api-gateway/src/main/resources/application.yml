@@ -1,0 +1,46 @@
+server:
+  servlet:
+    context-path: /
+  port: 9056
+
+spring:
+  application:
+    name: API-GATEWAY
+  profiles:
+    active:
+      - default
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      routes:
+        - id: USER-SERVICE
+          uri: lb://user-service
+          predicates:
+            - Path=/user/**
+
+        - id: PRODUCT-SERVICE
+          uri: lb://product-service
+          predicates:
+            - Path=/products/**
+
+        - id: PRODUCT-SERVICE
+          uri: lb://order-service
+          predicates:
+            - Path=/order/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:9099/eureka
+  instance:
+    prefer-ip-address: true
